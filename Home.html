@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="Home.css">
+    <title>General Store Management</title>
+</head>
+<body class="home-page">
+    <header>
+        <button id="logoutBtn" class="logout-btn">Logout</button>
+        <div class="header-center">
+            <h1>General Store Management</h1>
+            <p>Welcome to the central dashboard</p>
+            
+            <div class="features-section">
+                <h2 class="features-heading">Features</h2>
+                <nav class="features-row" aria-label="Main features">
+                    <a class="feature-card" href="product-manage.html" aria-label="Product CRUD Management">🛍️ Product Manage</a>
+                    <a class="feature-card" href="buy-product.html" aria-label="Buy a product">� Buy Product</a>
+                    <a class="feature-card" href="product-list.html" aria-label="View product catalog">🛒 Product Catalog</a>
+                    <a class="feature-card" href="billing.html" aria-label="Generate customer bills">🧾 Billing</a>
+                    <a class="feature-card" href="customers.html" aria-label="Customer management">👥 Customers</a>
+                    <a class="feature-card" href="events.html" aria-label="Events and promotions">🎉 Events & Promotions</a>
+                    <a class="feature-card" href="history.html" aria-label="Sales history">💰 History</a>
+                    <a class="feature-card" href="report.html" aria-label="Daily sales report">📈 Daily Report</a>
+                    <a class="feature-card admin-only" href="admin.html" aria-label="Admin Dashboard">🛡️ Admin Dashboard</a>
+                </nav>
+                <p class="feature-hint" role="note">Tip: Use Product Manage for comprehensive product management operations.</p>
+            </div>
+        </div>
+    </header>
+    
+    <div class="welcome-wrapper">
+        <h2 class="text">Welcome To My STORE</h2>
+    </div>
+    
+    <h1 class="text">FAQs</h1>
+    <div>
+        <button onclick="toggle('faq1')">What is This?</button>
+        <div id="faq1" class="faq-content hidden">
+            <p>This is an General Store Management System designed to help manage various aspects of a general store, including product management, billing, customer management, and reporting.</p>
+        </div>
+        <button onclick="toggle('faq2')">How to use this?</button>
+        <div id="faq2" class="faq-content hidden">
+            <p>To use this, you can click on the buttons provided to navigate to different features of the store management system.</p>
+        </div>
+    </div>
+    
+    <h1>POPs</h1>
+    <div class="popup">
+        <button onclick="toggle('pop1')">Show Popup</button>
+        <div id="pop1" class="pop-content popup-overlay hidden">
+            <div class="popup-box">
+                <h1>Popup Message</h1>
+                <p>This is an enhanced popup message. You can close it by clicking the button below.</p>
+                <button onclick="toggle('pop1')" class="popup-close">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <h1 class="text">Image Slider</h1>
+    <div class="image-slider">
+        <img src="image1.webp" alt="Image 1" class="slider-image slide-active">
+        <img src="image2.webp" alt="Image 2" class="slider-image">
+        <img src="image3.webp" alt="Image 3" class="slider-image">
+        <button id="prevBtn" type="button">Prev</button>
+        <button id="nextBtn" type="button">Next</button>
+    </div>
+    
+    <footer>
+        <p>about us contact: abc@gmail.com</p>
+    </footer>
+    
+    <script src="index-auth-session.js"></script>
+    <script src="Homeimage.js"></script>
+    <script>
+        // Toggle function for FAQs and popups
+        function toggle(id) {
+            const element = document.getElementById(id);
+            element.classList.toggle('hidden');
+        }
+
+        // Enhanced session protection - check authentication status
+        async function checkAuthentication() {
+            try {
+                const response = await fetch('logout.php', { 
+                    credentials: 'same-origin',
+                    method: 'GET'
+                });
+                const data = await response.json();
+                
+                if (!data.authenticated) {
+                    console.log('User not authenticated, redirecting to login');
+                    localStorage.clear();
+                    window.location.replace('Index.html?session=expired');
+                    return false;
+                }
+                
+                // Show admin dashboard link if user is admin
+                if (data.role === 'admin') {
+                    const adminLink = document.querySelector('.admin-only');
+                    if (adminLink) {
+                        adminLink.style.display = 'block';
+                    }
+                }
+                
+                const sessionInfo = {
+                    authenticated: data.authenticated,
+                    role: data.role,
+                    loginTime: localStorage.getItem('login_time'),
+                    userName: localStorage.getItem('user_name'),
+                    cookies: document.cookie
+                };
+                console.log('Session status:', sessionInfo);
+                
+                return true;
+            } catch (error) {
+                console.error('Authentication check failed:', error);
+                localStorage.clear();
+                window.location.replace('Index.html?error=auth_check_failed');
+                return false;
+            }
+        }
+
+        // Check authentication on page load
+        checkAuthentication();
+
+        // Logout functionality with enhanced session clearing
+        document.getElementById('logoutBtn').onclick = async function() {
+            console.log('Logout initiated');
+            
+            try {
+                localStorage.removeItem('login_time');
+                localStorage.removeItem('user_name');
+                console.log('Local session data cleared');
+                
+                const response = await fetch('logout.php', { 
+                    method: 'POST', 
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                console.log('Logout response:', data);
+                
+            } catch (error) {
+                console.error('Logout error:', error);
+            } finally {
+                console.log('Redirecting to login page');
+                window.location.replace('Index.html');
+            }
+        };
+
+        // Periodic session validation (every 5 minutes)
+        setInterval(checkAuthentication, 300000);
+
+        // Check session on focus (when user returns to tab)
+        window.addEventListener('focus', checkAuthentication);
+    </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="stylesheet" href="page.css" />
+<title>Store Events & Promotions</title>
+</head>
+<body class="events-page">
+ <div class="container">
+  <a class="back-link" href="Home.html">⬅️ Back To Home</a>
+    <h1>Store Events & Promotions</h1>
+        <form id="event-form" class="event-form" onsubmit="return false;">
+            <div class="evt-grid">
+                <div class="evt-col evt-col-wide">
+                <label class="visually-hidden" for="evt-title">Title</label>
+                <input id="evt-title" placeholder="Title" required />
+            </div>
+                <div class="evt-col">
+                <label class="visually-hidden" for="evt-date">Date</label>
+                <input id="evt-date" type="date" />
+            </div>
+                <div class="evt-col-narrow">
+                <input id="evt-discount" placeholder="Discount" />
+            </div>
+                <div class="evt-col">
+                <input id="evt-category" placeholder="Category" />
+            </div>
+                <div class="evt-col">
+                <input id="evt-venue" placeholder="Venue" />
+            </div>
+                <div class="evt-col-full">
+                    <textarea id="evt-description" placeholder="Description" rows="2" class="w-100"></textarea>
+            </div>
+            <div>
+                    <button class="btn btn-small" type="submit" id="evt-submit" data-mode="add">Add Event</button>
+                    <button class="btn btn-small btn-clear d-none" id="evt-cancel" type="button">Cancel</button>
+            </div>
+        </div>
+    </form>
+    <div id="events-container"></div>
+ </div>
+ <script src="events.js"></script>
+</body>
+</html>

@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="page.css" />
+    <title>Sales Management & History - General Store</title>
+    <style>
+        /* Modern History Page Styling */
+        body.history-page {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .history-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.1);
+        }
+        
+        .history-page h1 {
+            color: #333;
+            text-align: center;
+            margin: 0 0 30px;
+            font-size: 2.2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .tab-nav {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #6c757d;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn:hover {
+            color: #667eea;
+        }
+        
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .filter-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+        
+        .filter-section input,
+        .filter-section select {
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+        }
+        
+        .filter-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600 !important;
+        }
+        
+        .filter-btn:hover {
+            background: #5a6fd8;
+        }
+
+        .clear-btn {
+            background: #6c757d;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #5a6268;
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .crud-form {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            margin-bottom: 20px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        .form-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .form-button:hover {
+            background: linear-gradient(135deg, #5a6fd8, #6a42a0);
+            transform: translateY(-2px);
+        }
+        
+        .sales-grid {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .sale-card {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            background: #fff;
+            transition: all 0.3s ease;
+        }
+        
+        .sale-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+        
+        .sale-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .sale-customer {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .sale-date {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .sale-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .sale-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .detail-value {
+            color: #6c757d;
+        }
+        
+        .sale-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn-edit, .btn-delete {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-edit {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            background: #218838;
+        }
+        
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .delete-btn {
+            background: #dc3545 !important;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn-delete:hover {
+            background: #c82333;
+        }
+        
+        .message {
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .filter-section {
+                flex-direction: column;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .sale-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="history-page">
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="history-container">
+        <a href="Home.html" class="back-link">⬅️ Back To Home</a>
+        <h1>💰 Sales Management & Transaction History</h1>
+        
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="showTab('view')">📋 View Sales</button>
+            <button class="tab-btn" onclick="showTab('add')">➕ Add Sale</button>
+            <button class="tab-btn" onclick="showTab('manage')">⚙️ Manage Sales</button>
+        </div>
+        
+        <div id="message" class="message"></div>
+        
+        <!-- View Sales Tab -->
+        <div id="view-tab" class="tab-content active">
+            <div class="stats-section" id="statsContainer">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalSales">-</div>
+                    <div class="stat-label">Total Sales</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalRevenue">-</div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="avgSale">-</div>
+                    <div class="stat-label">Average Sale</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="todaySales">-</div>
+                    <div class="stat-label">Today's Sales</div>
+                </div>
+            </div>
+            
+            <div class="filter-section">
+                <div class="form-group">
+                    <label for="startDate">Start Date:</label>
+                    <input type="date" id="startDate" title="Select start date for filtering">
+                </div>
+                <div class="form-group">
+                    <label for="endDate">End Date:</label>
+                    <input type="date" id="endDate" title="Select end date for filtering">
+                </div>
+                <div class="form-group">
+                    <label for="customerFilter">Customer:</label>
+                    <input type="text" id="customerFilter" placeholder="Customer name">
+                </div>
+                <div class="form-group">
+                    <label for="paymentFilter">Payment Method:</label>
+                    <select id="paymentFilter" title="Select payment method filter">
+                        <option value="">All Methods</option>
+                        <option value="cash">Cash</option>
+                        <option value="card">Card</option>
+                        <option value="upi">UPI</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                    </select>
+                </div>
+                <button class="filter-btn" onclick="applyFilters()">Apply Filters</button>
+                <button class="filter-btn clear-btn" onclick="clearFilters()">Clear</button>
+                <button class="filter-btn" onclick="loadSales()">🔄 Refresh</button>
+            </div>
+            
+            <div id="salesContainer" class="sales-grid">
+                <div class="loading">Loading sales...</div>
+            </div>
+        </div>
+        
+        <!-- Add Sale Tab -->
+        <div id="add-tab" class="tab-content">
+            <h2>➕ Record New Sale</h2>
+            <div class="crud-form">
+                <form id="addSaleForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customer_name">Customer Name *</label>
+                            <input type="text" id="customer_name" name="customer_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customer_email">Customer Email</label>
+                            <input type="email" id="customer_email" name="customer_email">
+                        </div>
+                        <div class="form-group">
+                            <label for="product">Product *</label>
+                            <input type="text" id="product" name="product" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="quantity">Quantity *</label>
+                            <input type="number" id="quantity" name="quantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="unit_price">Unit Price (₹) *</label>
+                            <input type="number" id="unit_price" name="unit_price" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="total">Total Amount (₹)</label>
+                            <input type="number" id="total" name="total" min="0" step="0.01" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sale_date">Sale Date *</label>
+                            <input type="date" id="sale_date" name="sale_date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="payment_method">Payment Method</label>
+                            <select id="payment_method" name="payment_method">
+                                <option value="cash">Cash</option>
+                                <option value="card">Card</option>
+                                <option value="upi">UPI</option>
+                                <option value="bank_transfer">Bank Transfer</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">Notes</label>
+                        <textarea id="notes" name="notes" rows="3" placeholder="Additional notes about the sale"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="form-button" id="addSaleBtn">
+                        <span id="addSaleText">Record Sale</span>
+                        <span id="addSaleLoader" class="hidden">Recording...</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Manage Sales Tab -->
+        <div id="manage-tab" class="tab-content">
+            <h2>⚙️ Manage Existing Sales</h2>
+            <div class="crud-form">
+                <div class="form-group">
+                    <label for="manageSaleSelect">Select Sale to Edit/Delete:</label>
+                    <select id="manageSaleSelect" onchange="loadSaleForEdit()">
+                        <option value="">Select a sale...</option>
+                    </select>
+                </div>
+                
+                <form id="editSaleForm" class="hidden">
+                    <input type="hidden" id="edit_id" name="id">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit_customer_name">Customer Name *</label>
+                            <input type="text" id="edit_customer_name" name="customer_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_customer_email">Customer Email</label>
+                            <input type="email" id="edit_customer_email" name="customer_email">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_product">Product *</label>
+                            <input type="text" id="edit_product" name="product" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit_quantity">Quantity *</label>
+                            <input type="number" id="edit_quantity" name="quantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_unit_price">Unit Price (₹) *</label>
+                            <input type="number" id="edit_unit_price" name="unit_price" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_total">Total Amount (₹)</label>
+                            <input type="number" id="edit_total" name="total" min="0" step="0.01" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit_sale_date">Sale Date *</label>
+                            <input type="date" id="edit_sale_date" name="sale_date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_payment_method">Payment Method</label>
+                            <select id="edit_payment_method" name="payment_method">
+                                <option value="cash">Cash</option>
+                                <option value="card">Card</option>
+                                <option value="upi">UPI</option>
+                                <option value="bank_transfer">Bank Transfer</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_notes">Notes</label>
+                        <textarea id="edit_notes" name="notes" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="submit" class="form-button" id="updateSaleBtn">
+                            <span id="updateSaleText">Update Sale</span>
+                            <span id="updateSaleLoader" class="hidden">Updating...</span>
+                        </button>
+                        <button type="button" class="form-button delete-btn" id="deleteSaleBtn" onclick="deleteSale()">
+                            <span id="deleteSaleText">Delete Sale</span>
+                            <span id="deleteSaleLoader" class="hidden">Deleting...</span>
+                        </button>
+                    </div>
+                    </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Enhanced History.js with CRUD functionality
+        let allSales = [];
+        let filteredSales = [];
+        
+        // Tab Management
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'view') {
+                loadSales();
+            } else if (tabName === 'manage') {
+                loadSalesForDropdown();
+            }
+        }
+        
+        // Load all sales
+        async function loadSales() {
+            try {
+                const params = new URLSearchParams({
+                    start_date: document.getElementById('startDate')?.value || '',
+                    end_date: document.getElementById('endDate')?.value || '',
+                    customer: document.getElementById('customerFilter')?.value || '',
+                    payment_method: document.getElementById('paymentFilter')?.value || ''
+                });
+                
+                const response = await fetch(`history.php?${params}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    allSales = result.transactions || [];
+                    displaySales();
+                    updateStats(result.statistics);
+                } else {
+                    document.getElementById('salesContainer').innerHTML = 
+                        '<div class="loading">Failed to load sales</div>';
+                }
+            } catch (error) {
+                console.error('Error loading sales:', error);
+                document.getElementById('salesContainer').innerHTML = 
+                    '<div class="loading">Network error loading sales</div>';
+            }
+        }
+        
+        // Display sales
+        function displaySales() {
+            const container = document.getElementById('salesContainer');
+            
+            if (allSales.length === 0) {
+                container.innerHTML = '<div class="loading">No sales found</div>';
+                return;
+            }
+            
+            container.innerHTML = allSales.map(sale => `
+                <div class="sale-card">
+                    <div class="sale-header">
+                        <div class="sale-customer">${escapeHtml(sale.customer_name)}</div>
+                        <div class="sale-date">${formatDate(sale.sale_date)}</div>
+                    </div>
+                    <div class="sale-details">
+                        <div class="sale-detail">
+                            <span class="detail-label">Product:</span>
+                            <span class="detail-value">${escapeHtml(sale.product)}</span>
+                        </div>
+                        <div class="sale-detail">
+                            <span class="detail-label">Quantity:</span>
+                            <span class="detail-value">${sale.quantity}</span>
+                        </div>
+                        <div class="sale-detail">
+                            <span class="detail-label">Unit Price:</span>
+                            <span class="detail-value">₹${sale.unit_price || (sale.total / sale.quantity).toFixed(2)}</span>
+                        </div>
+                        <div class="sale-detail">
+                            <span class="detail-label">Total:</span>
+                            <span class="detail-value">₹${sale.total}</span>
+                        </div>
+                        <div class="sale-detail">
+                            <span class="detail-label">Payment:</span>
+                            <span class="detail-value">${sale.payment_method || 'Cash'}</span>
+                        </div>
+                    </div>
+                    <div class="sale-actions">
+                        <button class="btn-edit" onclick="quickEdit(${sale.id})">✏️ Edit</button>
+                        <button class="btn-delete" onclick="quickDelete(${sale.id}, '${escapeHtml(sale.customer_name)}')">🗑️ Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Apply filters
+        function applyFilters() {
+            loadSales();
+        }
+        
+        // Clear filters
+        function clearFilters() {
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('customerFilter').value = '';
+            document.getElementById('paymentFilter').value = '';
+            loadSales();
+        }
+        
+        // Auto-calculate total in forms
+        function setupTotalCalculation() {
+            ['quantity', 'unit_price'].forEach(field => {
+                document.getElementById(field)?.addEventListener('input', calculateTotal);
+                document.getElementById('edit_' + field)?.addEventListener('input', calculateEditTotal);
+            });
+        }
+        
+        function calculateTotal() {
+            const qty = parseFloat(document.getElementById('quantity').value) || 0;
+            const price = parseFloat(document.getElementById('unit_price').value) || 0;
+            document.getElementById('total').value = (qty * price).toFixed(2);
+        }
+        
+        function calculateEditTotal() {
+            const qty = parseFloat(document.getElementById('edit_quantity').value) || 0;
+            const price = parseFloat(document.getElementById('edit_unit_price').value) || 0;
+            document.getElementById('edit_total').value = (qty * price).toFixed(2);
+        }
+        
+        // Form handlers
+        document.getElementById('addSaleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await handleSaleSubmit(this, 'add');
+        });
+        
+        document.getElementById('editSaleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await handleSaleSubmit(this, 'update');
+        });
+        
+        async function handleSaleSubmit(form, mode) {
+            const formData = new FormData(form);
+            formData.append('mode', mode);
+            
+            const isEdit = mode === 'update';
+            const btn = document.getElementById(isEdit ? 'updateSaleBtn' : 'addSaleBtn');
+            const btnText = document.getElementById(isEdit ? 'updateSaleText' : 'addSaleText');
+            const btnLoader = document.getElementById(isEdit ? 'updateSaleLoader' : 'addSaleLoader');
+            
+            btnText.style.display = 'none';
+            btnLoader.style.display = 'inline';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch('history.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    form.reset();
+                    
+                    if (isEdit) {
+                        document.getElementById('editSaleForm').style.display = 'none';
+                        document.getElementById('manageSaleSelect').value = '';
+                        loadSalesForDropdown();
+                    }
+                    
+                    if (document.getElementById('view-tab').classList.contains('active')) {
+                        loadSales();
+                    }
+                } else {
+                    showMessage(result.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Network error. Please try again.', 'error');
+            } finally {
+                btnText.style.display = 'inline';
+                btnLoader.style.display = 'none';
+                btn.disabled = false;
+            }
+        }
+        
+        // Load sales for dropdown
+        async function loadSalesForDropdown() {
+            try {
+                const response = await fetch('history.php');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const select = document.getElementById('manageSaleSelect');
+                    select.innerHTML = '<option value="">Select a sale...</option>';
+                    
+                    result.transactions.forEach(sale => {
+                        const option = document.createElement('option');
+                        option.value = sale.id;
+                        option.textContent = `#${sale.id} - ${sale.customer_name} - ${sale.product} - ₹${sale.total}`;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading sales for dropdown:', error);
+            }
+        }
+        
+        // Load sale for editing
+        async function loadSaleForEdit() {
+            const select = document.getElementById('manageSaleSelect');
+            const form = document.getElementById('editSaleForm');
+            
+            if (!select.value) {
+                form.style.display = 'none';
+                return;
+            }
+            
+            // Find sale data (simplified - in real app, fetch individual sale)
+            const sale = allSales.find(s => s.id == select.value);
+            if (sale) {
+                document.getElementById('edit_id').value = sale.id;
+                document.getElementById('edit_customer_name').value = sale.customer_name;
+                document.getElementById('edit_customer_email').value = sale.customer_email || '';
+                document.getElementById('edit_product').value = sale.product;
+                document.getElementById('edit_quantity').value = sale.quantity;
+                document.getElementById('edit_unit_price').value = sale.unit_price || (sale.total / sale.quantity).toFixed(2);
+                document.getElementById('edit_total').value = sale.total;
+                document.getElementById('edit_sale_date').value = sale.sale_date;
+                document.getElementById('edit_payment_method').value = sale.payment_method || 'cash';
+                document.getElementById('edit_notes').value = sale.notes || '';
+                
+                form.style.display = 'block';
+            }
+        }
+        
+        // Delete sale
+        async function deleteSale() {
+            const saleId = document.getElementById('edit_id').value;
+            if (!saleId || !confirm('Are you sure you want to delete this sale?')) {
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('mode', 'delete');
+            formData.append('id', saleId);
+            
+            try {
+                const response = await fetch('history.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    document.getElementById('editSaleForm').style.display = 'none';
+                    document.getElementById('manageSaleSelect').value = '';
+                    loadSalesForDropdown();
+                    
+                    if (document.getElementById('view-tab').classList.contains('active')) {
+                        loadSales();
+                    }
+                } else {
+                    showMessage(result.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Network error. Please try again.', 'error');
+            }
+        }
+        
+        // Quick actions
+        function quickEdit(saleId) {
+            showTab('manage');
+            setTimeout(() => {
+                document.getElementById('manageSaleSelect').value = saleId;
+                loadSaleForEdit();
+            }, 100);
+        }
+        
+        async function quickDelete(saleId, customerName) {
+            if (!confirm(`Delete sale for ${customerName}?`)) return;
+            
+            const formData = new FormData();
+            formData.append('mode', 'delete');
+            formData.append('id', saleId);
+            
+            try {
+                const response = await fetch('history.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    loadSales();
+                } else {
+                    showMessage(result.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Network error. Please try again.', 'error');
+            }
+        }
+        
+        // Utility functions
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.style.display = 'block';
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = `${type === 'success' ? '✅' : '❌'} ${message}`;
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                }, 3000);
+            }
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+        
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString();
+        }
+        
+        function updateStats(stats) {
+            if (stats) {
+                document.getElementById('totalSales').textContent = stats.total_sales || 0;
+                document.getElementById('totalRevenue').textContent = '₹' + (stats.total_revenue || 0);
+                document.getElementById('avgSale').textContent = '₹' + (stats.average_sale || 0);
+                document.getElementById('todaySales').textContent = stats.today_sales || 0;
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default date to today
+            document.getElementById('sale_date').value = new Date().toISOString().split('T')[0];
+            
+            setupTotalCalculation();
+            loadSales();
+        });
+    </script>
+    <script src="history.js"></script>
+</body>
+</html>

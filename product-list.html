@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>General Store - Product Catalog</title>
+    <link rel="stylesheet" href="product-list.css?v=20250930">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+</head>
+<body class="product-list-page">
+    <div class="container">
+        <a href="Home.html" class="back-link">⬅️ Back To Home</a>
+        <div class="store-header">
+            <h1>🏪 Welcome to Our General Store</h1>
+            <p>Fresh Products • Best Prices • Quality Guaranteed</p>
+        </div>
+        
+        <!-- Store Information -->
+        <div class="store-info">
+            <div class="info-card">
+                <h3 id="total-products">0</h3>
+                <p>Products Available</p>
+            </div>
+            <div class="info-card">
+                <h3 id="total-categories">0</h3>
+                <p>Categories</p>
+            </div>
+            <div class="info-card">
+                <h3 id="avg-price">₹0</h3>
+                <p>Average Price</p>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <h3>🔍 Find What You Need</h3>
+            <div class="search-controls">
+                <input type="text" id="searchInput" placeholder="Search for products..." aria-label="Search products">
+                <select id="categoryFilter" aria-label="Filter by category">
+                    <option value="">All Categories</option>
+                    <option value="Groceries">🌾 Groceries</option>
+                    <option value="Dairy">🥛 Dairy Products</option>
+                    <option value="Bakery">🍞 Fresh Bakery</option>
+                    <option value="Snacks">🍪 Snacks</option>
+                    <option value="Beverages">☕ Beverages</option>
+                    <option value="Household">🧽 Household Items</option>
+                </select>
+                <select id="priceFilter" aria-label="Filter by price range">
+                    <option value="">All Prices</option>
+                    <option value="under50">Under ₹50</option>
+                    <option value="50to200">₹50 - ₹200</option>
+                    <option value="above200">Above ₹200</option>
+                </select>
+                <button class="search-btn" onclick="applyFilters()">Search</button>
+                <button class="search-btn clear-btn" onclick="clearFilters()">Show All</button>
+            </div>
+        </div>
+
+        <!-- Product Catalog -->
+        <div class="catalog-section">
+            <div class="catalog-header">
+                <h2>🛒 Our Products</h2>
+                <span class="product-count" id="product-count">0 items</span>
+            </div>
+            <div id="loadingMessage">
+                <p>Loading products...</p>
+            </div>
+            <div id="errorMessage">
+                <p>Error loading products. Please try again.</p>
+            </div>
+            <div class="product-catalog" id="productsGrid"></div>
+        </div>
+
+        <!-- Categories Showcase -->
+        <div class="category-showcase">
+            <h2 class="text-center">📂 Shop by Category</h2>
+            <div class="category-grid" id="categories-container"></div>
+        </div>
+    </div>
+
+    <script src="product-list.js?v=20250930-2"></script>
+</body>
+</html>

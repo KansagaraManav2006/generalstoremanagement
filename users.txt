@@ -1,0 +1,1 @@
+{"name":"Smit Kansagara","email":"24dcs037@charusat.edu.in","password":"$2y$10$02I3YzUp\/DtXFWUg7WNXAetZG.1zpolIMdX4grM70Wn3H8fGPV4JK","date":"2025-09-30 08:46:03"}

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!-- Unified stylesheet -->
+  <link rel="stylesheet" href="Index.css"/>
+  <title>Welcome To Login</title>
+  <!-- Inline styles removed; now in page.css -->
+</head>
+<body class="login-page">
+  <header>
+    General Store Management
+  </header>
+
+  <div class="form-container">
+    <h2 class="form-title">Welcome Back</h2>
+    <p class="form-subtitle">Login to your account</p>
+
+    <!-- Success/Error Messages -->
+    <div id="successMessage" class="message-box success-message">
+    </div>
+    <div id="errorMessage" class="message-box error-message">
+    </div>
+
+    <form id="loginForm" autocomplete="off">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <div class="input-box">
+          <span class="input-icon">📧</span>
+          <input type="email" id="email" name="email" placeholder="Enter your email" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-box">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="password" name="password" placeholder="Enter your password" required />
+        </div>
+      </div>
+
+      <button class="form-button" type="submit">
+        <span>🚀</span>
+        Log In
+      </button>
+    </form>
+
+    <div class="form-link">
+      Don't have an account? <a href="register.html">Register here</a>
+    </div>
+
+    <p id="errorMsg" class="old-error-msg"></p>
+  </div>
+
+  <script src="Index.js?v=20250921_2"></script>
+  <script>
+    // Session validation on login page load
+    async function checkExistingSession() {
+      try {
+        const response = await fetch('logout.php', { 
+          credentials: 'same-origin',
+          method: 'GET'
+        });
+        const data = await response.json();
+        
+        if (data.authenticated) {
+          // User is already logged in, redirect to Home
+          console.log('User already authenticated, redirecting to Home');
+          window.location.replace('Home.html');
+          return;
+        }
+      } catch (error) {
+        console.log('Session check failed or user not logged in:', error);
+        // Continue with normal login page display
+      }
+    }
+
+    // Check for existing session when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      checkExistingSession();
+    });
+  </script>
+  <script>
+    // Handle various status messages from URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const successMsg = document.getElementById('successMessage');
+    const errorMsg = document.getElementById('errorMessage'); // Changed from 'errorMessage' to use the correct div
+    
+    // Show registration success message
+    if (urlParams.get('registered') === '1') {
+      successMsg.textContent = '🎉 Registration Successful! Please log in.';
+      successMsg.style.display = 'block';
+      
+      // Custom styling for success message
+      successMsg.style.backgroundColor = '#e8f5e8';
+      successMsg.style.color = '#2e7d2e';
+      successMsg.style.borderColor = '#a3d9a3';
+      successMsg.style.fontWeight = 'bold';
+      
+      // Auto-hide success message after 7 seconds
+      setTimeout(function() {
+        if (successMsg) {
+          successMsg.style.display = 'none';
+        }
+      }, 7000);
+    }
+    
+    // Show session expired message
+    else if (urlParams.get('session') === 'expired') {
+      errorMsg.textContent = '⚠️ Your session has expired. Please log in again.';
+      errorMsg.style.display = 'block';
+      // Add custom error class
+      errorMsg.className = 'message-box error-message custom-login-error';
+      
+      // Auto-hide after 5 seconds
+      setTimeout(function() {
+        if (errorMsg) {
+          errorMsg.style.display = 'none';
+        }
+      }, 5000);
+    }
+    
+    // Show authentication check failed message
+    else if (urlParams.get('error') === 'auth_check_failed') {
+      errorMsg.textContent = '⚠️ Unable to verify authentication. Please log in.';
+      errorMsg.style.display = 'block';
+      // Add custom error class
+      errorMsg.className = 'message-box error-message custom-login-error';
+      
+      // Auto-hide after 5 seconds
+      setTimeout(function() {
+        if (errorMsg) {
+          errorMsg.style.display = 'none';
+        }
+      }, 5000);
+    }
+    
+    // Clean up URL after showing message
+    if (urlParams.has('registered') || urlParams.has('session') || urlParams.has('error')) {
+      setTimeout(function() {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }, 7000);
+    }
+  </script>
+</body>
+</html>

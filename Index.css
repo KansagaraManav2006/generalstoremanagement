@@ -1,0 +1,240 @@
+
+head{
+    text-align: center;
+}
+a{
+    display: inline-block;
+    text-decoration: none;
+    color: #3498db;
+}
+a:hover {
+    text-decoration: underline;
+    color: #2c3e50;
+    color: #2980b9;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #fff;
+    color: #333;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+header {
+    width: 100%;
+    background: linear-gradient(120deg, #81d4fa 0%, #039be5 100%);
+    color: #fff;
+    padding: 24px 0;
+    text-align: center;
+    font-size: 2em;
+    font-weight: bold;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 16px rgba(3, 155, 229, 0.12);
+}
+
+/* Centered form with white background and shadow */
+.form-container {
+    background: #fff;
+    padding: 36px 32px 32px 32px;
+    border-radius: 18px;
+    box-shadow: 0 8px 32px rgba(44, 62, 80, 0.15);
+    max-width: 420px;
+    width: 100%;
+    margin: 48px auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+}
+
+
+/* Logo and title styling */
+.form-title {
+    text-align: center;
+    font-size: 2em;
+    font-weight: bold;
+    color: #1976d2;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+}
+.form-subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 1.1em;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #e3e3e3;
+    padding-bottom: 8px;
+}
+/* If you want text-shadow for .form-title, add here: */
+/* .form-title { text-shadow: 0 2px 8px rgba(3, 155, 229, 0.12); } */
+
+/* Group input fields in a box */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* Input box with icon styling */
+.input-box {
+    background: #fff;
+    border: 1.5px solid #e3e3e3;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
+    padding: 10px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.input-icon {
+    color: #1976d2;
+    font-size: 1.2em;
+    margin-right: 8px;
+}
+
+label {
+    font-size: 1em;
+    color: #039be5;
+    font-weight: 500;
+    margin-bottom: 2px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+select {
+    padding: 12px 14px;
+    border-radius: 6px;
+    border: none;
+    font-size: 1.08em;
+    background: #f7fafd;
+    transition: box-shadow 0.3s;
+    width: 100%;
+    box-sizing: border-box;
+    outline: none;
+}
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+select:focus {
+    box-shadow: 0 0 0 2px #1976d2;
+}
+/* Removed stray closing brace */
+
+/* Make submit button bigger and full width */
+/* Large blue button with icon */
+/* Large blue button with icon for General Store forms */
+.form-button {
+    background: #1976d2;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 16px 0;
+    font-size: 1.12em;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(44, 62, 80, 0.10);
+    transition: background 0.3s, transform 0.2s;
+    width: 100%;
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.form-button:hover {
+    background: #1565c0;
+    transform: translateY(-2px);
+}
+
+/* Recover password link styling */
+/* Link styling for General Store forms */
+.form-link {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 1em;
+}
+.form-link a {
+    color: #1976d2;
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.3s;
+}
+.form-link a:hover {
+    color: #1565c0;
+}
+
+/* Message styling for success and error messages */
+.message-box {
+    padding: 12px;
+    border: 1px solid;
+    border-radius: 5px;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 12px;
+    display: none;
+    font-weight: 500;
+}
+
+.success-message {
+    background: #d4edda;
+    color: #155724;
+    border-color: #c3e6cb;
+}
+
+.error-message {
+    background: #ffeaa7 !important;
+    color: #d63031 !important;
+    border-color: #fdcb6e !important;
+    font-weight: bold !important;
+}
+
+.custom-login-error {
+    background: #ffeaa7 !important;
+    color: #d63031 !important;
+    border-color: #fdcb6e !important;
+    font-weight: bold !important;
+}
+
+.old-error-msg {
+    color: #d32f2f;
+    margin: 8px 0 0;
+    display: none;
+    text-align: center;
+    font-size: 0.9em;
+}
+
+    /* cleaned up duplicate and stray blocks */
+
+@media (max-width: 600px) {
+    .form-container {
+        padding: 18px 8px;
+        max-width: 98vw;
+        border-radius: 10px;
+        background: #e3f2fd;
+    }
+    .form-title {
+        font-size: 1.2em;
+    }
+
+
+@media (max-width: 600px) {
+    .form-container {
+        padding: 18px 8px;
+        max-width: 98vw;
+        border-radius: 10px;
+        background: #e3f2fd;
+    }
+    .form-title {
+        font-size: 1.2em;
+    }
+}
+}

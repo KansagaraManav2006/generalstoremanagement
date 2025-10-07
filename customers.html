@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="page.css">
+    <title>Customer Management</title>
+</head>
+<body class="customers-page">
+    <div class="container customers-shell">
+        <a class="back-link" href="Home.html">⬅️ Back To Home</a>
+        
+    <h1>Customers <button class="btn btn-small align-middle" onclick="window.storeManagementModule && window.storeManagementModule.loadFromDB().then(()=>window.storeManagementModule.render())">Refresh</button></h1>
+
+        <!-- Filter Controls -->
+    <div class="filter-container filters-bar">
+            <input type="text" id="searchInput" placeholder="Search customers by name or phone...">
+            <input type="number" id="minPurchase" placeholder="Min Purchase Amount">
+            <button class="btn" onclick="applyFilters()">Apply</button>
+            <button class="btn btn-clear" onclick="clearFilters()">Reset</button>
+        </div>
+
+        <!-- Customers Section -->
+    <div class="section customers-section">
+            <h2>Customer Profiles (<span id="customer-count">0</span>)</h2>
+            <div id="customers-container"></div>
+        </div>
+
+        <!-- Events removed from this page -->
+    </div>
+
+    <!-- Add the JavaScript file -->
+    <script src="customer-events.js"></script>
+</body>
+</html>

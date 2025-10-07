@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!-- Unified stylesheet -->
+  <link rel="stylesheet" href="Index.css"/>
+  <title>Admin Dashboard</title>
+  <style>
+    .admin-stats { display: flex; gap: 15px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+    .stat-card { background: linear-gradient(120deg, #81d4fa 0%, #039be5 100%); color: white; padding: 20px; border-radius: 12px; text-align: center; min-width: 100px; }
+    .stat-number { font-size: 1.8rem; font-weight: bold; }
+    .stat-label { font-size: 0.9rem; }
+    .users-list { background: #f7fafd; border-radius: 12px; padding: 20px; margin-top: 10px; max-height: 300px; overflow-y: auto; }
+    .loading { text-align: center; color: #666; padding: 20px; }
+    .user-item { background: white; margin: 10px 0; padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .user-admin { border-left: 4px solid #ff9800; }
+    .user-regular { border-left: 4px solid #4caf50; }
+    .delete-btn { background: #f44336; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  </style>
+</head>
+<body class="login-page">
+  <header>
+    🛡️ Admin Dashboard - General Store
+  </header>
+
+  <div class="form-container">
+    <h2 class="form-title">Admin Control</h2>
+    <p class="form-subtitle">Simple user management</p>
+
+    <!-- Success/Error Messages -->
+    <div id="successMessage" class="message-box success-message">
+    </div>
+    <div id="errorMessage" class="message-box error-message">
+    </div>
+
+    <!-- Back to Home Link -->
+    <div class="form-link">
+      <a href="Home.html">← Back to Home</a>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="form-group">
+      <label>System Overview</label>
+      <div class="admin-stats">
+        <div class="stat-card">
+          <div class="stat-number" id="totalUsers">0</div>
+          <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="adminUsers">0</div>
+          <div class="stat-label">Admins</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add New User Form -->
+    <form id="addUserForm" autocomplete="off">
+      <div class="form-group">
+        <label for="userName">Full Name</label>
+        <div class="input-box">
+          <span class="input-icon">👤</span>
+          <input type="text" id="userName" name="name" placeholder="Enter full name" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="userEmail">Email Address</label>
+        <div class="input-box">
+          <span class="input-icon">📧</span>
+          <input type="email" id="userEmail" name="email" placeholder="Enter email" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="userPassword">Password</label>
+        <div class="input-box">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="userPassword" name="password" placeholder="Enter password" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="userRole">Role</label>
+        <div class="input-box">
+          <span class="input-icon">👑</span>
+          <select id="userRole" name="role">
+            <option value="staff">Staff</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="form-button" type="submit">
+        <span>✨</span>
+        Add User
+      </button>
+    </form>
+
+    <!-- Simple Users List -->
+    <div class="form-group">
+      <label>Current Users</label>
+      <div id="usersList" class="users-list">
+        <div class="loading">Loading users...</div>
+      </div>
+    </div>
+
+    <div class="form-link">
+      <a href="Home.html">← Return to Home</a>
+    </div>
+  </div>
+
+  <!-- Authentication check -->
+  <script src="index-auth-session.js"></script>
+  
+  <script>
+    // Simple Admin Dashboard
+    let users = [];
+    
+    // Check if user is admin
+    async function checkAdminAccess() {
+        try {
+            const response = await fetch('logout.php', { 
+                credentials: 'same-origin',
+                method: 'GET'
+            });
+            const data = await response.json();
+            
+            if (!data.authenticated) {
+                showMessage('Please login to access admin dashboard.', 'error');
+                setTimeout(() => {
+                    window.location.href = 'Index.html';
+                }, 2000);
+                return false;
+            }
+            
+            if (data.role !== 'admin') {
+                showMessage('Admin privileges required. Contact administrator for access.', 'error');
+                setTimeout(() => {
+                    window.location.href = 'Home.html';
+                }, 3000);
+                return false;
+            }
+            
+            return true;
+        } catch (error) {
+            showMessage('Authentication check failed. Please try again.', 'error');
+            setTimeout(() => {
+                window.location.href = 'Index.html';
+            }, 2000);
+            return false;
+        }
+    }
+    
+    // Load users and stats
+    async function loadData() {
+        const isAdmin = await checkAdminAccess();
+        if (!isAdmin) return;
+        
+        try {
+            // Load stats
+            const statsResponse = await fetch('admin.php?action=dashboard_stats');
+            const statsData = await statsResponse.json();
+            
+            if (statsData.success) {
+                document.getElementById('totalUsers').textContent = statsData.stats.total_users || 0;
+                document.getElementById('adminUsers').textContent = statsData.stats.admin_users || 0;
+            }
+            
+            // Load users
+            const usersResponse = await fetch('admin.php?action=users');
+            const usersData = await usersResponse.json();
+            
+            if (usersData.success && Array.isArray(usersData.users)) {
+                users = usersData.users;
+                displayUsers();
+            }
+        } catch (error) {
+            showMessage('Error loading data: ' + error.message, 'error');
+        }
+    }
+    
+    // Display users in simple list format
+    function displayUsers() {
+        const usersList = document.getElementById('usersList');
+        
+        if (users.length === 0) {
+            usersList.innerHTML = '<div class="loading">No users found</div>';
+            return;
+        }
+        
+        let html = '';
+        users.forEach((user, index) => {
+            const roleClass = user.role === 'admin' ? 'user-admin' : 'user-regular';
+            const roleDisplay = user.role === 'admin' ? 'ADMIN' : (user.role === 'staff' ? 'STAFF' : 'USER');
+            html += `
+                <div class="user-item ${roleClass}">
+                    <div>
+                        <strong>${escapeHtml(user.name)}</strong><br>
+                        <small style="color: #666;">${escapeHtml(user.email)} • ${roleDisplay}</small>
+                    </div>
+                    <div>
+                        <button onclick="deleteUser(${user.id})" class="delete-btn">Delete</button>
+                    </div>
+                </div>
+            `;
+        });
+        
+        usersList.innerHTML = html;
+    }
+    
+    // Add new user
+    async function addUser(userData) {
+        try {
+            const response = await fetch('admin.php?action=create_user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(userData)
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showMessage('User added successfully!', 'success');
+                document.getElementById('addUserForm').reset();
+                loadData(); // Reload data
+            } else {
+                showMessage('Error: ' + (data.error || 'Unknown error'), 'error');
+            }
+        } catch (error) {
+            showMessage('Failed to add user: ' + error.message, 'error');
+        }
+    }
+    
+    // Delete user
+    async function deleteUser(userId) {
+        if (!confirm('Are you sure you want to delete this user?')) return;
+        
+        try {
+            const response = await fetch('admin.php?action=delete_user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: userId })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showMessage('User deleted successfully!', 'success');
+                loadData(); // Reload data
+            } else {
+                showMessage('Error: ' + (data.error || 'Unknown error'), 'error');
+            }
+        } catch (error) {
+            showMessage('Failed to delete user: ' + error.message, 'error');
+        }
+    }
+    
+    // Show message function
+    function showMessage(message, type = 'info') {
+        const successBox = document.getElementById('successMessage');
+        const errorBox = document.getElementById('errorMessage');
+        
+        // Hide both boxes first
+        successBox.style.display = 'none';
+        errorBox.style.display = 'none';
+        successBox.textContent = '';
+        errorBox.textContent = '';
+        
+        // Show appropriate message box
+        if (type === 'success') {
+            successBox.textContent = message;
+            successBox.style.display = 'block';
+            
+            setTimeout(() => {
+                successBox.style.display = 'none';
+            }, 3000);
+        } else if (type === 'error') {
+            errorBox.textContent = message;
+            errorBox.style.display = 'block';
+            
+            setTimeout(() => {
+                errorBox.style.display = 'none';
+            }, 5000);
+        }
+    }
+    
+    // Escape HTML
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+    
+    // Form submission
+    document.getElementById('addUserForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const userData = {
+            name: formData.get('name'),
+            email: formData.get('email'),
+            password: formData.get('password'),
+            role: formData.get('role'),
+            status: 'active'
+        };
+        
+        // Basic validation
+        if (!userData.name || !userData.email || !userData.password) {
+            showMessage('All fields are required!', 'error');
+            return;
+        }
+        
+        if (userData.password.length < 6) {
+            showMessage('Password must be at least 6 characters!', 'error');
+            return;
+        }
+        
+        // Ensure role is valid
+        if (!['staff', 'admin'].includes(userData.role)) {
+            userData.role = 'staff'; // Default to staff if invalid
+        }
+        
+        addUser(userData);
+    });
+    
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadData();
+    });
+  </script>
+</body>
+</html>
